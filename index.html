@@ -1,0 +1,97 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+
+const tiles = [
+  { id: 1, zone: "Zon Kulit", type: "MCQ", question: "Apakah fungsi utama kulit sebagai barisan pertahanan pertama?", options: ["Menghasilkan antibodi", "Menghalang patogen masuk", "Membunuh virus dalam darah", "Mengangkut oksigen"], answer: 1, bloom: "Mengingat" },
+  { id: 2, zone: "Zon Kulit", type: "Padankan", question: "Padankan mukus dengan fungsinya.", bloom: "Memahami" },
+  { id: 3, zone: "Terowong Mukus", type: "Situasi", question: "Ali tidak mencuci tangan sebelum makan. Apa kesan kepada sistem imun?", bloom: "Mengaplikasi" },
+  { id: 4, zone: "Arena Sel Darah Putih", type: "DragDrop", question: "Susun langkah fagositosis.", bloom: "Menganalisis" },
+  { id: 5, zone: "Makmal Fagositosis", type: "Debat", question: "Adakah vaksin penting untuk masyarakat?", bloom: "Menilai" },
+  { id: 6, zone: "Pusat Antibodi", type: "Cipta", question: "Cipta slogan tentang imuniti badan.", bloom: "Mencipta" },
+  { id: 7, zone: "Zon Virus Omega", type: "Boss", question: "Kalahkan Virus Omega dengan menjawab soalan terakhir!", bloom: "Campuran" }
+];
+
+export default function EjenAliImunGame() {
+  const [position, setPosition] = useState(1);
+  const [dice, setDice] = useState(1);
+  const [currentQ, setCurrentQ] = useState(null);
+  const [message, setMessage] = useState("Misi bermula...");
+
+  const rollDice = () => {
+    const roll = Math.floor(Math.random() * 6) + 1;
+    setDice(roll);
+    const newPos = position + roll;
+    const tile = tiles.find(t => t.id === newPos);
+    setPosition(newPos);
+
+    if (tile) {
+      setCurrentQ(tile);
+      setMessage(`Anda tiba di ${tile.zone}`);
+    } else {
+      setMessage("Teruskan misi...");
+    }
+  };
+
+  const answer = (index) => {
+    if (!currentQ) return;
+
+    if (currentQ.type === "MCQ") {
+      if (index === currentQ.answer) {
+        setMessage("Betul! Sistem imun meningkat +1");
+      } else {
+        setPosition(p => Math.max(1, p - 5));
+        setMessage("Salah! Undur 5 langkah!");
+      }
+    } else {
+      setMessage("Jawapan direkodkan oleh AI M.A.T.A.");
+    }
+
+    setCurrentQ(null);
+  };
+
+  return (
+    <div className="p-4 bg-black text-green-300 min-h-screen">
+      <h1 className="text-xl font-bold">EJEN ALI: MISI SISTEM PERTAHANAN BADAN</h1>
+
+      <div className="mt-4">
+        <p>Posisi Ejen: {position}</p>
+        <p>🎲 Dadu: {dice}</p>
+        <p>{message}</p>
+      </div>
+
+      <Button onClick={rollDice} className="mt-4">Lempar Dadu Hologram</Button>
+
+      {currentQ && (
+        <div className="mt-6 p-4 border border-green-400 rounded">
+          <h2 className="font-bold">Soalan ({currentQ.bloom})</h2>
+          <p>{currentQ.question}</p>
+
+          {currentQ.type === "MCQ" && (
+            <div className="mt-2 space-y-2">
+              {currentQ.options.map((opt, i) => (
+                <Button key={i} onClick={() => answer(i)}>
+                  {opt}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          {currentQ.type !== "MCQ" && (
+            <Button onClick={() => answer(0)} className="mt-2">
+              Hantar Jawapan
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className="mt-6">
+        <h3>Zona M.A.T.A.</h3>
+        <ul>
+          {tiles.map(t => (
+            <li key={t.id}>{t.id}. {t.zone} ({t.bloom})</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
